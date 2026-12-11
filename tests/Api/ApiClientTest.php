@@ -64,13 +64,14 @@ final class ApiClientTest extends TestCase
         $response = ApiResponses::json(['secret' => 's3cr3t', 'client_id' => 4592]);
         $api = new ApiClient(new MockHttpClient($response), 'p');
 
-        $registration = $api->registerClient('k', 'https://example.org/erecht24/push', ['cms' => 'Symfony']);
+        $registration = $api->registerClient('k', 'https://example.org/erecht24/push', ['cms' => 'Symfony', 'author_mail' => '']);
 
         self::assertSame('POST', $response->getRequestMethod());
         self::assertSame('https://api.e-recht24.de/v2/clients', $response->getRequestUrl());
         self::assertSame(
             ['push_method' => 'POST', 'push_uri' => 'https://example.org/erecht24/push', 'cms' => 'Symfony'],
             json_decode($response->getRequestOptions()['body'], true),
+            'an empty author_mail is left out (eRecht24 answers 422 to it)',
         );
         self::assertSame(4592, $registration->clientId);
         self::assertSame('s3cr3t', $registration->secret);

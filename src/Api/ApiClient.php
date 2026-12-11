@@ -154,13 +154,15 @@ final class ApiClient
     }
 
     /**
+     * Empty values are left out: eRecht24 rejects an empty author_mail with HTTP 422.
+     *
      * @param array<string, string> $clientInfo
      *
      * @return array<string, string>
      */
     private static function clientPayload(string $pushUri, array $clientInfo): array
     {
-        return ['push_method' => 'POST', 'push_uri' => $pushUri] + $clientInfo;
+        return ['push_method' => 'POST', 'push_uri' => $pushUri] + array_filter($clientInfo, static fn (string $value): bool => '' !== trim($value));
     }
 
     /** @param array<array-key, mixed> $data */
